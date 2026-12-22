@@ -43,9 +43,9 @@ class Pagination extends AbstractPaginator implements Arrayable, ArrayAccess, Co
             $this->{$key} = $value;
         }
 
-        $this->total = $total;
+        $this->total = (int) $total;
         $this->perPage = (int) $perPage;
-        $this->lastPage = max((int) ceil($total / $perPage), 1);
+        $this->lastPage = max((int) ceil($total / max((int) $perPage, 1)), 1);
         $this->path = $this->path !== '/' ? rtrim($this->path, '/') : $this->path;
         $this->currentPage = $this->setCurrentPage($currentPage, $this->pageName);
         $this->items = $items instanceof Collection ? $items : Collection::make($items);
@@ -253,6 +253,10 @@ class Pagination extends AbstractPaginator implements Arrayable, ArrayAccess, Co
 
     public function start(): int
     {
+        if ($this->total === 0) {
+            return 0;
+        }
+
         return $this->currentPage <= 1 ? 1 : ($this->currentPage * $this->perPage) - $this->perPage + 1;
     }
 
@@ -380,7 +384,7 @@ class Pagination extends AbstractPaginator implements Arrayable, ArrayAccess, Co
                 return $this->lastPage;
             }
 
-            return $page;
+            return (int) $page;
         }
 
         return 1;
