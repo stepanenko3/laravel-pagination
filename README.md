@@ -20,8 +20,8 @@ Great pagination generator for Laravel
 
 ## Requirements
 
-- `php: >=8.0`
-- `laravel/framework: ^9.0`
+- `php: ^8.2`
+- `laravel/framework: ^12.0|^13.0`
 
 ## Installation
 
@@ -65,6 +65,43 @@ new Pagination(
     $perPage,
     $currentPage,
 );
+```
+
+### Rendering links
+
+`links()` / `render()` pass `$paginator` and `$elements` to the view. Each element is an array with
+`page` (a page number or `'...'`), `url` and `active`, so the view must be your own (Laravel's
+built-in pagination views expect a different format):
+
+```blade
+{{-- resources/views/pagination.blade.php --}}
+<nav>
+    <a href="{{ $paginator->prevPageUrl() }}">&laquo;</a>
+    @foreach ($elements as $element)
+        @if ($element['page'] === '...')
+            <span>...</span>
+        @elseif ($element['active'])
+            <span aria-current="page">{{ $element['page'] }}</span>
+        @else
+            <a href="{{ $element['url'] }}">{{ $element['page'] }}</a>
+        @endif
+    @endforeach
+    <a href="{{ $paginator->nextPageUrl() }}">&raquo;</a>
+</nav>
+```
+
+```php
+{{ $users->links('pagination') }}
+```
+
+Or set it once with `Pagination::defaultView('pagination')` in a service provider.
+
+For JSON, `toArray()` returns `elements`, `start`, `end`, `progress`, `prevPage`, `nextPage` and the URLs.
+
+## Testing
+
+```bash
+composer test
 ```
 
 ## Credits
